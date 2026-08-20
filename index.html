@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AegisX AI | Enterprise Cyber Threat Detection & Response</title>
+    
+    <!-- Google Fonts Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome 6 Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Application CSS -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+        <div class="brand-container">
+            <div class="brand-icon">
+                <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div>
+                <div class="brand-title">AegisX AI</div>
+                <div class="brand-subtitle">Enterprise ITDR / UEBA</div>
+            </div>
+        </div>
+
+        <ul class="nav-list">
+            <li class="nav-item active" data-view="dashboard">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>SOC Command Feed</span>
+            </li>
+            <li class="nav-item" data-view="analytics">
+                <i class="fa-solid fa-chart-pie"></i>
+                <span>Threat Analytics</span>
+            </li>
+            <li class="nav-item" data-view="map-view">
+                <i class="fa-solid fa-earth-americas"></i>
+                <span>Geographic Threat Map</span>
+            </li>
+            <li class="nav-item" data-view="simulator">
+                <i class="fa-solid fa-bolt"></i>
+                <span>Live Threat Simulator</span>
+            </li>
+            <li class="nav-item" data-view="xai">
+                <i class="fa-solid fa-brain"></i>
+                <span>Explainable AI & MITRE</span>
+            </li>
+        </ul>
+
+        <div class="sidebar-footer">
+            <div class="status-badge">
+                <div class="pulse-dot"></div>
+                <span>Engine Active | 105k Events</span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <main class="main-content">
+
+        <!-- Top Header Bar -->
+        <header class="header-bar">
+            <div class="page-title-group">
+                <h1 id="current-view-title">SOC Real-Time Security Incident Feed</h1>
+                <div class="page-subtitle" id="current-view-sub">Live streaming authentication telemetry & active SOAR automated mitigation policies</div>
+            </div>
+
+            <div class="header-actions">
+                <button class="btn-primary" onclick="refreshDataset()">
+                    <i class="fa-solid fa-arrows-rotate"></i>
+                    <span>Refresh Telemetry Stream</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Metric KPI Cards -->
+        <div class="metrics-grid">
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span>TOTAL TELEMETRY EVENTS</span>
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <div class="metric-value">105,000</div>
+                <div class="metric-sub"><i class="fa-solid fa-circle-check"></i> 100% Stream Coverage</div>
+            </div>
+
+            <div class="metric-card critical">
+                <div class="metric-header">
+                    <span>CRITICAL THREATS (ACTIONED)</span>
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                </div>
+                <div class="metric-value" id="critical-metric-val">59</div>
+                <div class="metric-sub negative"><i class="fa-solid fa-shield-virus"></i> Account Freeze Triggered</div>
+            </div>
+
+            <div class="metric-card high">
+                <div class="metric-header">
+                    <span>HIGH RISK INCIDENTS</span>
+                    <i class="fa-solid fa-fire"></i>
+                </div>
+                <div class="metric-value" id="high-metric-val">2,540</div>
+                <div class="metric-sub negative"><i class="fa-solid fa-user-lock"></i> Step-Up MFA Challenge</div>
+            </div>
+
+            <div class="metric-card">
+                <div class="metric-header">
+                    <span>AVG ENTERPRISE RISK SCORE</span>
+                    <i class="fa-solid fa-gauge-high"></i>
+                </div>
+                <div class="metric-value">12.4 / 100</div>
+                <div class="metric-sub"><i class="fa-solid fa-shield-heart"></i> System Healthy</div>
+            </div>
+        </div>
+
+        <!-- VIEW 1: SOC Command Feed -->
+        <section id="view-dashboard" class="view-section active">
+            <div class="dashboard-grid">
+                <div class="panel-card" style="grid-column: span 2;">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-list-check"></i>
+                            <span>Active Security Incidents Stream (Filtered by Risk)</span>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Timestamp</th>
+                                    <th>Entity ID</th>
+                                    <th>Type</th>
+                                    <th>Country</th>
+                                    <th>Attack Vector</th>
+                                    <th>Risk Score</th>
+                                    <th>Tier</th>
+                                    <th>Automated SOAR Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="incidents-table-body">
+                                <!-- Populated dynamically by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 2: Executive Threat Analytics -->
+        <section id="view-analytics" class="view-section">
+            <div class="dashboard-grid">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-chart-pie"></i>
+                            <span>Enterprise Risk Tier Breakdown</span>
+                        </div>
+                    </div>
+                    <canvas id="riskDonutChart" height="260"></canvas>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-chart-column"></i>
+                            <span>Injected Attack Type Categories</span>
+                        </div>
+                    </div>
+                    <canvas id="attackTypeBarChart" height="260"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 3: Geographic Threat Map -->
+        <section id="view-map-view" class="view-section">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-globe"></i>
+                        <span>Geographic Telemetry & Impossible Travel Coordinate Map</span>
+                    </div>
+                </div>
+                <div id="map"></div>
+            </div>
+        </section>
+
+        <!-- VIEW 4: Live Threat Simulator -->
+        <section id="view-simulator" class="view-section">
+            <div class="dashboard-grid">
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-sliders"></i>
+                            <span>Real-Time Ingestion Payload Controls</span>
+                        </div>
+                    </div>
+
+                    <form class="simulator-form" onsubmit="event.preventDefault(); runLiveSimulation();">
+                        <div class="form-group">
+                            <label class="form-label">Entity Identifier</label>
+                            <input type="text" id="sim-entity" class="form-control" value="USR-9842">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Travel Speed Velocity: <span id="sim-speed-val" style="color:var(--accent-cyan)">850 km/h</span></label>
+                            <input type="range" id="sim-speed" class="range-slider" min="0" max="1500" value="850" oninput="document.getElementById('sim-speed-val').innerText = this.value + ' km/h'">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Device Risk Score: <span id="sim-dev-val" style="color:var(--accent-cyan)">0.85</span></label>
+                            <input type="range" id="sim-dev" class="range-slider" min="0" max="1" step="0.05" value="0.85" oninput="document.getElementById('sim-dev-val').innerText = this.value">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Failed Attempts Burst</label>
+                            <input type="number" id="sim-fails" class="form-control" value="8">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Network Routing Anonymizer</label>
+                            <select id="sim-proxy" class="form-control">
+                                <option value="tor">Known TOR Exit Router (High Risk)</option>
+                                <option value="vpn">Commercial VPN Proxy</option>
+                                <option value="direct">Direct ISP Broadband</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+                            <i class="fa-solid fa-rocket"></i>
+                            <span>Run AI Threat Inference</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="panel-card">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <i class="fa-solid fa-gauge-simple-high"></i>
+                            <span>AI Risk Assessment Output</span>
+                        </div>
+                    </div>
+
+                    <div class="gauge-box">
+                        <div style="font-size: 12px; color: var(--text-muted); font-weight: 700; text-transform: uppercase;">ENTERPRISE THREAT RISK SCORE</div>
+                        <div class="gauge-val" id="gauge-score-display">92.4</div>
+                        <div class="badge-risk critical" id="gauge-tier-display">CRITICAL</div>
+                        <div style="margin-top: 16px; font-size: 13px; color: var(--text-muted);" id="gauge-action-display">
+                            SOAR Action: Automated Session Termination & Account Freeze
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- VIEW 5: Deep XAI & MITRE ATT&CK -->
+        <section id="view-xai" class="view-section">
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <i class="fa-solid fa-microchip"></i>
+                        <span>SHAP Natural Language Explainability & MITRE ATT&CK Mapping</span>
+                    </div>
+                </div>
+                <div id="xai-report-content" style="background: rgba(10, 14, 23, 0.8); padding: 20px; border-radius: 12px; border: 1px solid var(--border-color); font-family: monospace;">
+                    <!-- JS populated report -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Application JS -->
+    <script src="app.js"></script>
+</body>
+</html>
